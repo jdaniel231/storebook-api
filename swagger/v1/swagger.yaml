@@ -1,0 +1,215 @@
+swagger: "2.0"
+info:
+  title: Storebook API
+  description: A simple API for managing books and authors
+  version: 1.0.0
+host: localhost:3000
+basePath: /api
+schemes:
+  - http
+consumes:
+  - application/json
+produces:
+  - application/json
+
+paths:
+  /v1/authors:
+    get:
+      summary: List all authors
+      description: Returns a list of all registered authors
+      tags:
+        - Authors
+      responses:
+        200:
+          description: Successful operation
+          schema:
+            type: array
+            items:
+              $ref: '#/definitions/Author'
+
+    post:
+      summary: Create a new author
+      description: Creates a new author
+      tags:
+        - Authors
+      parameters:
+        - in: body
+          name: body
+          description: Author object that needs to be added
+          required: true
+          schema:
+            $ref: '#/definitions/AuthorInput'
+      responses:
+        201:
+          description: Author created successfully
+          schema:
+            $ref: '#/definitions/Author'
+
+  /v1/books:
+    get:
+      summary: List all books
+      description: Returns a list of all registered books
+      tags:
+        - Books
+      responses:
+        200:
+          description: Successful operation
+          schema:
+            type: array
+            items:
+              $ref: '#/definitions/Book'
+    post:
+      summary: Create a new book
+      description: Creates a new book and associates it with an author
+      tags:
+        - Books
+      parameters:
+        - in: body
+          name: body
+          description: Book object that needs to be added
+          required: true
+          schema:
+            type: object
+            required:
+              - book
+              - author_id
+            properties:
+              book:
+                type: object
+                required:
+                  - title
+                  - body
+                properties:
+                  title:
+                    type: string
+                    example: "Animal Farm"
+                  body:
+                    type: string
+                    example: "A satirical allegorical novella."
+              author_id:
+                type: integer
+                description: ID of the author to associate the book with
+                example: 1
+      responses:
+        201:
+          description: Book created successfully
+          schema:
+            $ref: '#/definitions/Book'
+        422:
+          description: Unprocessable Entity (e.g., validation errors)
+
+  /v1/books/{id}:
+    get:
+      summary: Find book by ID
+      description: Returns a single book
+      tags:
+        - Books
+      parameters:
+        - name: id
+          in: path
+          description: ID of book to return
+          required: true
+          type: integer
+      responses:
+        200:
+          description: Successful operation
+          schema:
+            $ref: '#/definitions/Book'
+        404:
+          description: Book not found
+    put:
+      summary: Update an existing book
+      description: Updates a single book
+      tags:
+        - Books
+      parameters:
+        - name: id
+          in: path
+          description: ID of book to update
+          required: true
+          type: integer
+        - in: body
+          name: body
+          description: Book object that needs to be updated
+          required: true
+          schema:
+            type: object
+            properties:
+              book:
+                type: object
+                properties:
+                  title:
+                    type: string
+                    example: "Animal Farm: A Fairy Story"
+                  body:
+                    type: string
+      responses:
+        200:
+          description: Book updated successfully
+          schema:
+            $ref: '#/definitions/Book'
+        404:
+          description: Book not found
+        422:
+          description: Unprocessable Entity
+    delete:
+      summary: Delete a book
+      description: Deletes a single book
+      tags:
+        - Books
+      parameters:
+        - name: id
+          in: path
+          description: ID of book to delete
+          required: true
+          type: integer
+      responses:
+        204:
+          description: Book deleted successfully
+        404:
+          description: Book not found
+
+definitions:
+  Author:
+    type: object
+    properties:
+      id:
+        type: integer
+        example: 1
+      name:
+        type: string
+        example: George Orwell
+      created_at:
+        type: string
+        format: date-time
+
+  AuthorInput:
+    type: object
+    required:
+      - name
+    properties:
+      name:
+        type: string
+        example: George Orwell
+
+  Book:
+    type: object
+    properties:
+      id:
+        type: integer
+        example: 1
+      title:
+        type: string
+        example: "1984"
+      body:
+        type: string
+        example: "A dystopian novel by George Orwell."
+      author_id:
+        type: integer
+        example: 1
+      created_at:
+        type: string
+        format: date-time
+      updated_at:
+        type: string
+        format: date-time
